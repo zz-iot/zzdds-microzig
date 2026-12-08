@@ -15,7 +15,7 @@ Provides the MCU-side runtime, transport, and allocator primitives specified by 
 
 ## Build & Test (Zig 0.17.1)
 
-Requires sibling checkouts of `../zzdds` (with freestanding/constrained support) and `../microzig` (with `Interface.pollMax`, `udp_pcb_count`, and `<lwip/igmp.h>`).
+`zzdds` is pinned directly from `zz-iot/zzdds` `main` in `build.zig.zon`. Firmware builds currently require a local sibling checkout of `../microzig` with the three pending upstream patches (`Interface.pollMax`, `udp_pcb_count`, and `<lwip/igmp.h>`).
 
 ### Host unit tests
 ```bash
