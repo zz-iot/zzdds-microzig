@@ -1,0 +1,12 @@
+.{
+    .name = .zzdds_microzig,
+    .version = "0.0.0",
+    .fingerprint = 0x17fc548bc866bef2,
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{
+        .net = .{ .path = "../microzig/modules/network" },
+        .microzig = .{ .path = "../microzig" },
+        .zzdds = .{ .path = "../zzdds" },
+    },
+    .paths = .{ "build.zig", "build.zig.zon", "src", "test", "examples", "host", "idl", "README.md" },
+}

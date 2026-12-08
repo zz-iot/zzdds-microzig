@@ -1,0 +1,7 @@
+const unsigned long MAX_FRAG_BYTES = 49152;
+
+@final struct FragSample {
+    @key unsigned long id;
+    unsigned long seq;
+    sequence<octet, MAX_FRAG_BYTES> data;
+};

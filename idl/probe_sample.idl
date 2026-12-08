@@ -1,0 +1,4 @@
+@final struct ProbeSample {
+    @key unsigned long id;
+    unsigned long count;
+};
