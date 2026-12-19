@@ -26,6 +26,13 @@ pub fn createPicoAdapterModule(
     });
 }
 
+fn topicGenerator(b: *std.Build, dds: *std.Build.Dependency) *std.Build.Step.Run {
+    const gen = b.addRunArtifact(dds.artifact("zidl"));
+    gen.addArgs(&.{ "-b", "zig", "--plugin", "zzdds", "--plugin-path" });
+    gen.addPrefixedFileArg("zzdds=", dds.artifact("zidl-gen-zzdds").getEmittedBin());
+    return gen;
+}
+
 pub fn build(b: *std.Build) void {
     const optimize = b.standardOptimizeOption(.{ .preferred_optimize_mode = .ReleaseSmall });
     const host_target = b.standardTargetOptions(.{});
@@ -60,12 +67,12 @@ pub fn build(b: *std.Build) void {
     test_step.dependOn(&b.addRunArtifact(adapter_tests).step);
 
     // ── Host Gate A unicast peer executable ───────────────────────────────────
-    const host_gen = b.addRunArtifact(host_dds.artifact("zidl"));
-    host_gen.addArgs(&.{ "-b", "zig", "--generate-zzdds-wrappers", "--single-file", "-o" });
+    const host_gen = topicGenerator(b, host_dds);
+    host_gen.addArgs(&.{ "--single-file", "-o" });
     const host_gen_dir = host_gen.addOutputDirectoryArg("host-probe-generated");
     host_gen.addFileArg(b.path("idl/probe_sample.idl"));
     const host_probe_mod = b.createModule(.{
-        .root_source_file = host_gen_dir.path(b, "probe_sample.zig"),
+        .root_source_file = host_gen_dir.path(b, "probe_sample_zzdds.zig"),
         .target = host_target,
         .optimize = .Debug,
         .imports = &.{
@@ -97,12 +104,12 @@ pub fn build(b: *std.Build) void {
     install_peer_step.dependOn(&b.addInstallArtifact(peer_exe, .{}).step);
 
     // ── Host Gate B / Gate C fragmented peer executable ───────────────────────
-    const frag_gen = b.addRunArtifact(host_dds.artifact("zidl"));
-    frag_gen.addArgs(&.{ "-b", "zig", "--generate-zzdds-wrappers", "--single-file", "-o" });
+    const frag_gen = topicGenerator(b, host_dds);
+    frag_gen.addArgs(&.{ "--single-file", "-o" });
     const frag_gen_dir = frag_gen.addOutputDirectoryArg("host-frag-generated");
     frag_gen.addFileArg(b.path("idl/frag_sample.idl"));
     const host_frag_mod = b.createModule(.{
-        .root_source_file = frag_gen_dir.path(b, "frag_sample.zig"),
+        .root_source_file = frag_gen_dir.path(b, "frag_sample_zzdds.zig"),
         .target = host_target,
         .optimize = .Debug,
         .imports = &.{
@@ -188,12 +195,12 @@ pub fn build(b: *std.Build) void {
                 .{ .name = "net", .module = net },
             },
         });
-        const generate = b.addRunArtifact(dds.artifact("zidl"));
-        generate.addArgs(&.{ "-b", "zig", "--generate-zzdds-wrappers", "--no-typeobject-support", "--single-file", "-o" });
+        const generate = topicGenerator(b, dds);
+        generate.addArgs(&.{ "--no-typeobject-support", "--single-file", "-o" });
         const generated = generate.addOutputDirectoryArg("frag-generated");
         generate.addFileArg(b.path("idl/frag_sample.idl"));
         const types = b.createModule(.{
-            .root_source_file = generated.path(b, "frag_sample.zig"),
+            .root_source_file = generated.path(b, "frag_sample_zzdds.zig"),
             .target = pico_target,
             .optimize = optimize,
             .imports = &.{
@@ -261,12 +268,12 @@ pub fn build(b: *std.Build) void {
                 .{ .name = "net", .module = net },
             },
         });
-        const generate = b.addRunArtifact(dds.artifact("zidl"));
-        generate.addArgs(&.{ "-b", "zig", "--generate-zzdds-wrappers", "--no-typeobject-support", "--single-file", "-o" });
+        const generate = topicGenerator(b, dds);
+        generate.addArgs(&.{ "--no-typeobject-support", "--single-file", "-o" });
         const generated = generate.addOutputDirectoryArg("probe-generated");
         generate.addFileArg(b.path("idl/probe_sample.idl"));
         const types = b.createModule(.{
-            .root_source_file = generated.path(b, "probe_sample.zig"),
+            .root_source_file = generated.path(b, "probe_sample_zzdds.zig"),
             .target = pico_target,
             .optimize = optimize,
             .imports = &.{
@@ -339,12 +346,12 @@ pub fn build(b: *std.Build) void {
     firmware.exe.root_module.addOptions("probe_options", options);
 
     if (participant) {
-        const generate = b.addRunArtifact(dds.artifact("zidl"));
-        generate.addArgs(&.{ "-b", "zig", "--generate-zzdds-wrappers", "--no-typeobject-support", "-o" });
+        const generate = topicGenerator(b, dds);
+        generate.addArgs(&.{ "--no-typeobject-support", "-o" });
         const generated = generate.addOutputDirectoryArg("probe-generated");
         generate.addFileArg(b.path("idl/probe_sample.idl"));
         const types = b.createModule(.{
-            .root_source_file = generated.path(b, "probe_sample.zig"),
+            .root_source_file = generated.path(b, "probe_sample_zzdds.zig"),
             .target = pico_target,
             .optimize = optimize,
             .imports = &.{
