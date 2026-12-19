@@ -7,8 +7,8 @@
         .net = .{ .path = "../microzig/modules/network" },
         .microzig = .{ .path = "../microzig" },
         .zzdds = .{
-            .url = "https://github.com/zz-iot/zzdds/archive/615dc95413cac66a3c1ca56d5b562f88719fd7b2.tar.gz",
-            .hash = "zzdds-0.3.15-zig.0.17.1-dev-sc7dmhOVhgAcBzA9ho_Cc1sJhHquihRLqffjPSExLEXS",
+            .url = "https://github.com/zz-iot/zzdds/archive/refs/tags/v0.4.0-zig.0.17.1.tar.gz",
+            .hash = "zzdds-0.4.0-zig.0.17.1-sc7dmhKVhgBZlkMG4pXHzY-EcSBq9hVr3Ha1VKkcyfCa",
         },
     },
     .paths = .{ "build.zig", "build.zig.zon", "src", "test", "examples", "host", "idl", "README.md" },
